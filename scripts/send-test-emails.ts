@@ -4,6 +4,7 @@
  *
  *   npm run email:test -- [to@address]   (defaults to a non-deliverable test address)
  */
+import { randomUUID } from "node:crypto";
 import { config } from "dotenv";
 
 config({ path: ".env.local" });
@@ -20,7 +21,8 @@ async function main() {
     sourceUrl: "https://www.sbgverhuur.nl/product/boog/", active: true, createdAt: new Date(), updatedAt: new Date(),
   } as const;
   const reservation = {
-    id: "00000000-0000-0000-0000-0000000000aa", reference: "SBG-PREV1E", castleId: castle.id,
+    // Fresh id per run: the send functions use it in Resend's idempotency key.
+    id: randomUUID(), reference: "SBG-PREV1E", castleId: castle.id,
     startsAt: "2027-01-09 13:00:00", endsAt: "2027-01-09 17:00:00", blockedUntil: "2027-01-09 18:30:00",
     customerName: "Sanne Jansen", email: to, phone: "0612345678", street: "Voorbeeldstraat 1", postcode: "2280 AA",
     city: "Rijswijk", notes: "Graag in de achtertuin.", setupOption: "full", needsGenerator: true, delivery: true,
