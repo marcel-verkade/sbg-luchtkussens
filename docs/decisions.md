@@ -50,8 +50,8 @@ Note: this Next.js version has breaking changes vs. older docs — read `node_mo
 **reservation extras** (on top of the fields below): `setup_option` (`full` | `assisted` | `self`), `needs_generator` (no power at the location → aggregaat add-on, €80 excl. VAT), `delivery` (delivery and pickup vs. collect yourself).
 
 **reservations**
-`id`, `reference` (e.g. `SBG-2026-0042`), `castle_id`,
-`event_date`, `start_time`, `end_time` (stored also as a time range for the overlap constraint),
+`id`, `reference` (random, e.g. `SBG-K7Q2M9` — readable over the phone, reveals nothing about volume), `castle_id`,
+`starts_at`, `ends_at` (Dutch wall-clock time), `blocked_until` (= ends_at + castle buffer; used by the overlap constraint),
 `customer_name`, `email`, `phone`, `event_address` (street, postcode, city — the castle must be delivered),
 `notes`, `status`, `change_count`, `manage_token_hash`, `created_at`, `updated_at`, `cancelled_at`.
 
@@ -102,7 +102,13 @@ Other facts from their site worth using:
 
 ## Workstreams
 
-1. **Foundation** (main session): repo, stack, schema, seed data, deploy pipeline.
-2. **UI**: availability → form → confirmation flow, polish.
-3. **Email**: Resend + domain verification, templates, `.ics`, manage link.
+1. **Foundation** (main session): repo, stack, schema, seed data, deploy pipeline. ✅ done — Neon live, migrations + seed applied, overlap guard tested.
+2. **UI** — owns `src/app/` (except `src/app/reservering/`), `src/components/`, `src/i18n/`, `src/lib/availability.ts`, `src/server/reservations.ts`: availability → form → creating the reservation → confirmation screen; polish and creativity features.
+3. **Email & self-service** — owns `src/lib/email/`, `src/emails/`, `src/app/reservering/` (manage page), `src/server/manage.ts`: Resend + React Email, `.ics`, manage link, cancel/move under the business rules.
 4. **Docs**: README + one-A4 PDF (includes the multi-session AI workflow as part of the approach).
+
+Shared, change only with a note here: `src/db/schema.ts` (+ migrations), `src/config/business-rules.ts`, `src/lib/local-time.ts`, `src/lib/reservation-codes.ts`, `docs/decisions.md`.
+
+**Contract UI ↔ Email:** after storing a reservation, the UI calls `sendReservationConfirmation({ reservation, castle, manageToken })` from `@/lib/email`. It must never throw. `buildManageUrl()` and `siteUrl()` live there too.
+
+**Working in a session:** each runs in its own git worktree/branch → its own Vercel preview URL. Copy `.env.local` from the main folder (`C:\VSCode Projects\SBG\.env.local`) and run `npm install`. All sessions share the one Neon database; only the seed script resets demo data. Read `node_modules/next/dist/docs/` before writing Next.js code (this version has breaking changes).

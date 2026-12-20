@@ -45,3 +45,6 @@ next-env.d.ts
 
 # case assignment (not for publication)
 SBG-Praktijkopdracht.pdf
+
+.vercel
+.env*
