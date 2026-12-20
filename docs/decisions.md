@@ -112,3 +112,14 @@ Shared, change only with a note here: `src/db/schema.ts` (+ migrations), `src/co
 **Contract UI ↔ Email:** after storing a reservation, the UI calls `sendReservationConfirmation({ reservation, castle, manageToken })` from `@/lib/email`. It must never throw. `buildManageUrl()` and `siteUrl()` live there too.
 
 **Working in a session:** each runs in its own git worktree/branch → its own Vercel preview URL. Copy `.env.local` from the main folder (`C:\VSCode Projects\SBG\.env.local`) and run `npm install`. All sessions share the one Neon database; only the seed script resets demo data. Read `node_modules/next/dist/docs/` before writing Next.js code (this version has breaking changes).
+
+## UI workstream notes (reservation flow)
+
+- **Routes:** `/` (pick slot → availability + filters), `/reserveren/<slug>?datum=YYYY-MM-DD&van=HH:mm&tot=HH:mm` (form → confirmation shown in place). The slot lives in the URL, so results are shareable.
+- **Root layout** (`src/app/layout.tsx`) now renders a site header and footer around every page, `src/app/reservering/` included; pages only render their content. `lang="nl"`, `robots: noindex`.
+- **Availability:** pure rules in `src/lib/availability.ts` (unit-tested, `npm test`), DB reads in `src/server/availability.ts` (one query per day, never cached). The catalogue is cached with `"use cache"` + `cacheTag("castles")` in `src/server/catalogue.ts`; call `revalidateTag("castles")` / `updateTag` after changing castles outside the seed.
+- **Create:** `createReservation` in `src/server/reservations.ts` (Server Action): Zod (`src/lib/reservation-form.ts`, shared with the form) → castle active → max open requests per email → availability re-check → insert → `reservations_no_overlap` (23P01) mapped to "just taken" + alternatives. Emails are stored lower-case. The confirmation email is sent via `after()`, so it never delays or fails the request.
+- **Prices** are computed, not stored (`src/lib/pricing.ts`); no price columns were added.
+- **Delivery radius check** is client-side and advisory: PDOK Locatieserver (free government geocoder) → straight-line distance to the depot (`src/lib/delivery-distance.ts`).
+- **shadcn/ui** (radix base, "nova" preset) in `src/components/ui/`; it imports `cn` from the `cn` package (shadcn's own clsx + tailwind-merge replacement). Brand tokens: `brand-navy`, `brand-green(-strong/-soft)` in `globals.css`.
+- No changes to schema, migrations, business rules, `local-time` or `reservation-codes`.

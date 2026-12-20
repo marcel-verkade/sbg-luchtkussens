@@ -1,9 +1,12 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  images: {
+    // Castle photos are linked from SBG's own webshop, not copied into this repo.
+    remotePatterns: [new URL("https://www.sbgverhuur.nl/wp-content/uploads/**")],
+  },
   turbopack: {
     rules: {
       "*.css": {
