@@ -11,17 +11,24 @@
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "tsx src/db/seed/index.ts",
     "db:studio": "drizzle-kit studio",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "email:dev": "email dev --dir src/emails --port 3001",
+    "email:test": "tsx scripts/send-test-emails.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",
+    "@react-email/render": "^2.3.2",
     "drizzle-orm": "^0.45.4",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "react-email": "^6.11.21",
+    "resend": "^6.50.0",
+    "server-only": "^0.0.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@react-email/ui": "^6.11.21",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
