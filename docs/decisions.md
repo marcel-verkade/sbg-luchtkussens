@@ -123,3 +123,14 @@ Shared, change only with a note here: `src/db/schema.ts` (+ migrations), `src/co
 - **Delivery radius check** is client-side and advisory: PDOK Locatieserver (free government geocoder) → straight-line distance to the depot (`src/lib/delivery-distance.ts`).
 - **shadcn/ui** (radix base, "nova" preset) in `src/components/ui/`; it imports `cn` from the `cn` package (shadcn's own clsx + tailwind-merge replacement). Brand tokens: `brand-navy`, `brand-green(-strong/-soft)` in `globals.css`.
 - No changes to schema, migrations, business rules, `local-time` or `reservation-codes`.
+
+## Email & self-service — what was built (workstream 3)
+
+- **Contract unchanged:** `sendReservationConfirmation`, `buildManageUrl`, `siteUrl` keep their signatures. New in `@/lib/email`: `sendReservationMoved`, `sendReservationCancelled` (same never-throw rule). `siteUrl()` now prefers `VERCEL_BRANCH_URL` on Preview deployments, so a test email links to the preview that sent it; set `NEXT_PUBLIC_SITE_URL` for Production only.
+- **New shared helper `src/lib/pricing.ts`:** `priceBreakdown(castle, reservation)` → day + setup + generator, VAT 21 % over the subtotal, in cents. The booking form can reuse it so screen and email always show the same total.
+- **Dutch strings** for emails and the manage page live in `src/lib/email/messages.nl.ts` (not in `src/i18n/`, to avoid two workstreams editing one file). Merge into `src/i18n/nl.ts` later if wanted.
+- **Moving resets the status to `requested`:** a new date needs SBG's planning again. Allowed only to a slot that passes the same rules as a new booking (opening hours, 30-min steps, min. 2 h, ≥ `minDaysAhead`), and only while the *current* date is outside the 7-day cutoff. The move form shows the castle's busy windows per day; the server re-checks and the `reservations_no_overlap` constraint has the last word (23P01 → friendly "taken" message). An optimistic lock on `change_count` stops two tabs from both using the last free move.
+- **Manage page** `/reservering/<reference>?token=…`: token compared by hash with `timingSafeEqual`; any mismatch shows one generic "not found". Page is `noindex` and `Referrer-Policy: no-referrer` (the URL carries the token). Every Server Action re-verifies the token. After a change the action redirects to `…&done=moved|cancelled` to show the success notice.
+- **`.ics`:** hand-written RFC 5545 with a `VTIMEZONE` for Europe/Amsterdam; UID = reservation id, `SEQUENCE` = `change_count`, so the file from the "moved" email replaces the earlier calendar entry. Cancel emails carry no `.ics`.
+- **Contact details:** emails and the manage page link to sbgverhuur.nl instead of listing a phone number or address we have not verified.
+- **Scripts (shared `package.json`):** `npm run email:dev` (React Email preview on :3001), `npm run email:test -- <address>` (sends the three emails with sample data). Setup for real delivery: `docs/email-setup.md`.

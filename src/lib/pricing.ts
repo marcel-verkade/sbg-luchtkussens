@@ -63,3 +63,26 @@ const euro = new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR"
 export function formatEuro(cents: number): string {
   return euro.format(cents / 100);
 }
+
+/** Flat breakdown used by the emails and the manage page; same numbers as `priceSummary`. */
+export interface PriceBreakdown {
+  dayCents: number;
+  setupCents: number;
+  generatorCents: number;
+  subtotalExclVatCents: number;
+  vatCents: number;
+  totalInclVatCents: number;
+}
+
+export function priceBreakdown(castle: CastlePrices, input: PriceInput): PriceBreakdown {
+  const summary = priceSummary(castle, input);
+  const cents = (kind: PriceLineKind) => summary.lines.find((l) => l.kind === kind)?.cents ?? 0;
+  return {
+    dayCents: cents("rental"),
+    setupCents: cents("setup"),
+    generatorCents: cents("generator"),
+    subtotalExclVatCents: summary.subtotalCents,
+    vatCents: summary.vatCents,
+    totalInclVatCents: summary.totalCents,
+  };
+}
