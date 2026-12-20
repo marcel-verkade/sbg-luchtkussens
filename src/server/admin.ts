@@ -253,3 +253,14 @@ export async function cancelReservation(id: string): Promise<StatusChange> {
     .returning({ reference: reservations.reference });
   return row ? { ok: true, reference: row.reference } : { ok: false, reason: "conflict" };
 }
+
+/** Full rows for the email contract (`@/lib/email`), which needs the reservation and its castle. */
+export async function getReservationWithCastle(id: string): Promise<{ reservation: Reservation; castle: Castle } | null> {
+  const [row] = await db
+    .select({ reservation: reservations, castle: castles })
+    .from(reservations)
+    .innerJoin(castles, eq(castles.id, reservations.castleId))
+    .where(eq(reservations.id, id))
+    .limit(1);
+  return row ?? null;
+}

@@ -4,6 +4,7 @@
  * a page only showing the button is not a security boundary.
  */
 import { setTimeout as sleep } from "node:timers/promises";
+import { after } from "next/server";
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -16,7 +17,8 @@ import {
   passwordMatches,
   sessionCookieOptions,
 } from "@/app/beheer/_lib/auth";
-import { cancelReservation, confirmReservation } from "@/server/admin";
+import { sendReservationCancelled } from "@/lib/email";
+import { cancelReservation, confirmReservation, getReservationWithCastle } from "@/server/admin";
 
 export type LoginState = { error?: "wrong" | "notConfigured" };
 
@@ -56,8 +58,20 @@ async function changeStatus(formData: FormData, change: "confirmed" | "cancelled
     revalidatePath("/beheer", "layout");
     if (!result.ok) return { status: "conflict" };
 
-    // TODO(email): send the customer a "confirmed" / "cancelled" email here, once the email
-    // branch (src/lib/email) is merged. Use `after()` so the mail never delays or fails this action.
+    const id = parsed.data.id;
+    if (change === "cancelled") {
+      // Sent after the response, so mail can never delay or fail this action.
+      after(async () => {
+        try {
+          const rows = await getReservationWithCastle(id);
+          if (rows) await sendReservationCancelled(rows);
+        } catch (err) {
+          console.error("[admin] cancellation email not sent", err);
+        }
+      });
+    }
+    // TODO(email): send a "confirmed" email here once @/lib/email has one (e.g. sendReservationConfirmed),
+    // the same way as the cancellation above.
     return { status: "done", change, reference: result.reference };
   } catch (err) {
     console.error(`[admin] status change to ${change} failed`, err);

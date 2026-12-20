@@ -56,7 +56,7 @@ vercel env add ADMIN_SECRET preview
 - **Bevestigen:** `requested → confirmed`. The update only matches rows that are still `requested`, so a double click or two employees at once cannot do harm; the second one sees "status is intussen gewijzigd".
 - **Annuleren:** `requested | confirmed → cancelled`, sets `cancelled_at`. The slot is free again at once, because the overlap constraint ignores cancelled rows.
 - After each change the whole `/beheer` tree is revalidated (planning, list, map, KPIs).
-- `// TODO(email)` in `src/app/beheer/actions.ts`: send the customer a "bevestigd" / "geannuleerd" email there once the email branch is merged (inside `after()`, so mail never delays or fails the action).
+- **Emails:** cancelling sends the customer the "geannuleerd" email (`sendReservationCancelled` from `@/lib/email`, inside `after()`, so mail never delays or fails the action). A "bevestigd" email does not exist yet: see `// TODO(email)` in `src/app/beheer/actions.ts`.
 
 ## Map and geocoding
 
