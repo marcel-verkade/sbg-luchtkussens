@@ -15,6 +15,7 @@ import { businessRules } from "@/config/business-rules";
 import type { Castle, Reservation } from "@/db/schema";
 import ReservationCancelled from "@/emails/reservation-cancelled";
 import ReservationConfirmation from "@/emails/reservation-confirmation";
+import ReservationConfirmed from "@/emails/reservation-confirmed";
 import ReservationMoved from "@/emails/reservation-moved";
 import { buildIcs } from "./ics";
 import { emailNl } from "./messages.nl";
@@ -104,17 +105,41 @@ export async function sendReservationCancelled(input: Omit<ReservationEmailInput
   });
 }
 
+/**
+ * Sent when an employee confirms the request in /beheer. Never throws.
+ * Only the token's hash is stored, so there is no manage link: the email points to the first one.
+ * The .ics keeps the UID and the current changeCount as SEQUENCE, with STATUS:CONFIRMED,
+ * so it updates the tentative entry from the first email.
+ */
+export async function sendReservationConfirmed(input: Omit<ReservationEmailInput, "manageToken">): Promise<boolean> {
+  const { reservation, castle } = input;
+  return safely("confirmed", reservation.reference, async () => {
+    const confirmed = { ...reservation, status: "confirmed" as const };
+    const view = reservationView(confirmed, castle);
+    return deliver({
+      kind: "confirmed",
+      to: reservation.email,
+      subject: emailNl.confirmed.subject(reservation.reference),
+      element: createElement(ReservationConfirmed, { view, cutoffDays: businessRules.selfServiceCutoffDays }),
+      ics: calendarFile(confirmed, castle),
+      idempotencyKey: `confirmed/${reservation.id}/${reservation.changeCount}`,
+    });
+  });
+}
+
 // ---------------------------------------------------------------------------------------------
 
 /** Same UID for the whole life of a reservation; SEQUENCE grows with each move so calendars update. */
-function calendarFile(reservation: Reservation, castle: Castle, manageUrl: string) {
+function calendarFile(reservation: Reservation, castle: Castle, manageUrl?: string) {
   const content = buildIcs({
     uid: `${reservation.id}@luchtkussens.stiptov.nl`,
     sequence: reservation.changeCount,
     startsAt: reservation.startsAt,
     endsAt: reservation.endsAt,
     summary: emailNl.calendar.summary(castle.name, reservation.reference),
-    description: emailNl.calendar.description(reservation.reference, manageUrl),
+    description: manageUrl
+      ? emailNl.calendar.description(reservation.reference, manageUrl)
+      : emailNl.calendar.descriptionConfirmed(reservation.reference),
     location: `${reservation.street}, ${reservation.postcode} ${reservation.city}`,
     url: manageUrl,
     status: reservation.status === "confirmed" ? "CONFIRMED" : "TENTATIVE",

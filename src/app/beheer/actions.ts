@@ -17,7 +17,7 @@ import {
   passwordMatches,
   sessionCookieOptions,
 } from "@/app/beheer/_lib/auth";
-import { sendReservationCancelled } from "@/lib/email";
+import { sendReservationCancelled, sendReservationConfirmed } from "@/lib/email";
 import { cancelReservation, confirmReservation, getReservationWithCastle } from "@/server/admin";
 
 export type LoginState = { error?: "wrong" | "notConfigured" };
@@ -70,8 +70,17 @@ async function changeStatus(formData: FormData, change: "confirmed" | "cancelled
         }
       });
     }
-    // TODO(email): send a "confirmed" email here once @/lib/email has one (e.g. sendReservationConfirmed),
-    // the same way as the cancellation above.
+    if (change === "confirmed") {
+      // Same as the cancellation above: after the response, never failing this action.
+      after(async () => {
+        try {
+          const rows = await getReservationWithCastle(id);
+          if (rows) await sendReservationConfirmed(rows);
+        } catch (err) {
+          console.error("[admin] confirmation email not sent", err);
+        }
+      });
+    }
     return { status: "done", change, reference: result.reference };
   } catch (err) {
     console.error(`[admin] status change to ${change} failed`, err);

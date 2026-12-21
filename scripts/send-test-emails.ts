@@ -1,8 +1,9 @@
 /**
- * Renders the three customer emails with sample data and sends them through the normal
+ * Renders the four customer emails with sample data and sends them through the normal
  * pipeline: without RESEND_API_KEY they are printed (dev fallback), with a key they are sent.
  *
- *   npm run email:test -- [to@address]   (defaults to a non-deliverable test address)
+ *   npm run email:test -- [to@address] [kind,kind]   (defaults: a non-deliverable test address, all kinds)
+ *   kinds: confirmation, confirmed, moved, cancelled
  */
 import { randomUUID } from "node:crypto";
 import { config } from "dotenv";
@@ -10,7 +11,8 @@ import { config } from "dotenv";
 config({ path: ".env.local" });
 
 async function main() {
-  const { sendReservationConfirmation, sendReservationMoved, sendReservationCancelled } = await import("@/lib/email");
+  const { sendReservationConfirmation, sendReservationConfirmed, sendReservationMoved, sendReservationCancelled } =
+    await import("@/lib/email");
   const to = process.argv[2] ?? "delivered@resend.dev";
   const castle = {
     id: "00000000-0000-0000-0000-000000000001", slug: "boog", name: "Springkussen Boog", category: "bounce",
@@ -28,10 +30,12 @@ async function main() {
     city: "Rijswijk", notes: "Graag in de achtertuin.", setupOption: "full", needsGenerator: true, delivery: true,
     status: "requested", changeCount: 0, manageTokenHash: "x", cancelledAt: null, createdAt: new Date(), updatedAt: new Date(),
   } as const;
+  const kinds = new Set((process.argv[3] ?? "confirmation,confirmed,moved,cancelled").split(","));
   const base = { reservation: { ...reservation }, castle: { ...castle }, manageToken: "preview-token" };
-  console.log("confirmation:", await sendReservationConfirmation(base));
-  console.log("moved:", await sendReservationMoved({ ...base, reservation: { ...reservation, changeCount: 1, startsAt: "2027-01-16 10:00:00", endsAt: "2027-01-16 14:00:00" }, previous: reservation }));
-  console.log("cancelled:", await sendReservationCancelled({ ...base, reservation: { ...reservation, status: "cancelled" } }));
+  if (kinds.has("confirmation")) console.log("confirmation:", await sendReservationConfirmation(base));
+  if (kinds.has("confirmed")) console.log("confirmed:", await sendReservationConfirmed({ ...base, reservation: { ...reservation, status: "confirmed" } }));
+  if (kinds.has("moved")) console.log("moved:", await sendReservationMoved({ ...base, reservation: { ...reservation, changeCount: 1, startsAt: "2027-01-16 10:00:00", endsAt: "2027-01-16 14:00:00" }, previous: reservation }));
+  if (kinds.has("cancelled")) console.log("cancelled:", await sendReservationCancelled({ ...base, reservation: { ...reservation, status: "cancelled" } }));
 }
 
 main();

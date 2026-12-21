@@ -1,7 +1,8 @@
 # Email setup (Resend)
 
-The app sends three emails: the confirmation after a reservation request (with an `.ics`
-calendar file), and a short notice after the customer moves or cancels on the manage page.
+The app sends four emails: the confirmation after a reservation request (with an `.ics`
+calendar file), a "bevestigd" email when an employee confirms the request in `/beheer` (with an
+updated `.ics`), and a short notice after the reservation is moved or cancelled.
 Code: `src/lib/email/` (sending, `.ics`, view model, Dutch strings) and `src/emails/` (React Email templates).
 
 **Without `RESEND_API_KEY` nothing is sent:** every email is printed to the server log
@@ -79,8 +80,9 @@ Restart `npm run dev` afterwards. Remove the key from `.env.local` to go back to
 ## 5. Test
 
 - **Preview the templates** (no sending): `npm run email:dev` → <http://localhost:3001>.
-  Shows the three emails with sample data, plus a compatibility check for Gmail/Outlook/Apple Mail.
-- **Send the three emails with sample data**: `npm run email:test -- you@example.org`.
+  Shows the four emails with sample data, plus a compatibility check for Gmail/Outlook/Apple Mail.
+- **Send the emails with sample data**: `npm run email:test -- you@example.org`, or only some:
+  `npm run email:test -- you@example.org confirmed` (kinds: `confirmation,confirmed,moved,cancelled`).
   Without a key they are printed; with a key they are sent. Without an address they go to
   `delivered@resend.dev`, Resend's test inbox (shows up in the Resend dashboard, nobody receives it).
 - **End to end**: make a reservation on the site with your own address and open the manage link.

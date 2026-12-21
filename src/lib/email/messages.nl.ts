@@ -71,6 +71,17 @@ export const emailNl = {
       `Hoi ${name}, je reservering van ${oldDate} is verplaatst. SBG bevestigt de nieuwe datum binnen 1 werkdag.`,
     calendarNote: "Het bijgevoegde agenda-item (.ics) vervangt het vorige.",
   },
+  confirmed: {
+    subject: (reference: string) => `Je reservering ${reference} is bevestigd`,
+    preview: (castle: string, date: string) => `SBG heeft je reservering voor ${castle} op ${date} bevestigd.`,
+    heading: "Je reservering is bevestigd!",
+    intro: (name: string) =>
+      `Hoi ${name}, goed nieuws: SBG heeft je reservering bevestigd. Het luchtkussen staat voor je klaar.`,
+    paymentNote: "SBG stuurt je de betaalgegevens apart. In deze demo wordt er niets betaald.",
+    manageNote: (cutoffDays: number) =>
+      `Wil je nog iets wijzigen? Gebruik de link in je eerste e-mail (je aanvraagbevestiging). Annuleren of verplaatsen kan zelf tot ${cutoffDays} dagen voor je feest.`,
+    calendarNote: "Het bijgevoegde agenda-item (.ics) werkt je eerdere agenda-item bij naar ‘bevestigd’.",
+  },
   cancelled: {
     subject: (reference: string) => `Je reservering ${reference} is geannuleerd`,
     preview: (castle: string, date: string) => `Je reservering voor ${castle} op ${date} is geannuleerd.`,
@@ -98,6 +109,8 @@ export const emailNl = {
     summary: (castle: string, reference: string) => `Luchtkussen ${castle} (${reference})`,
     description: (reference: string, manageUrl: string) =>
       `Reservering ${reference} bij SBG Verhuur.\nBekijken, verplaatsen of annuleren: ${manageUrl}`,
+    descriptionConfirmed: (reference: string) =>
+      `Reservering ${reference} bij SBG Verhuur (bevestigd).\nWijzigen: via de link in je aanvraagbevestiging.`,
   },
 } as const;
 
