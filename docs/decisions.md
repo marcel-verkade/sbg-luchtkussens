@@ -68,8 +68,8 @@ SBG confirms requests (minimal admin action or seeded/automatic for the demo —
 
 - Opening hours: 08:00–22:00; minimum duration: 2 hours; time steps: 30 min.
 - Buffer between bookings: per castle (`buffer_minutes`).
-- Self-service **cancel**: free until 7 days before the event; later → "request cancellation" (handled by a person).
-- Self-service **move**: max 1×, only to an available slot, same 7-day cutoff.
+- Self-service **cancel**: free until 3 days before the event (demo value, so testers can try it on the coming Saturday; 7 is more realistic); later → "request cancellation" (handled by a person).
+- Self-service **move**: max 1×, only to an available slot, same 3-day cutoff.
 - Abuse limits: rate limit on the reservation endpoint; max open requests per email address.
 - Refunds: manual for now (no payment in demo).
 
@@ -129,7 +129,7 @@ Shared, change only with a note here: `src/db/schema.ts` (+ migrations), `src/co
 - **Contract unchanged:** `sendReservationConfirmation`, `buildManageUrl`, `siteUrl` keep their signatures. New in `@/lib/email`: `sendReservationMoved`, `sendReservationCancelled` (same never-throw rule). `siteUrl()` now prefers `VERCEL_BRANCH_URL` on Preview deployments, so a test email links to the preview that sent it; set `NEXT_PUBLIC_SITE_URL` for Production only.
 - **New shared helper `src/lib/pricing.ts`:** `priceBreakdown(castle, reservation)` → day + setup + generator, VAT 21 % over the subtotal, in cents. The booking form can reuse it so screen and email always show the same total.
 - **Dutch strings** for emails and the manage page live in `src/lib/email/messages.nl.ts` (not in `src/i18n/`, to avoid two workstreams editing one file). Merge into `src/i18n/nl.ts` later if wanted.
-- **Moving resets the status to `requested`:** a new date needs SBG's planning again. Allowed only to a slot that passes the same rules as a new booking (opening hours, 30-min steps, min. 2 h, ≥ `minDaysAhead`), and only while the *current* date is outside the 7-day cutoff. The move form shows the castle's busy windows per day; the server re-checks and the `reservations_no_overlap` constraint has the last word (23P01 → friendly "taken" message). An optimistic lock on `change_count` stops two tabs from both using the last free move.
+- **Moving resets the status to `requested`:** a new date needs SBG's planning again. Allowed only to a slot that passes the same rules as a new booking (opening hours, 30-min steps, min. 2 h, ≥ `minDaysAhead`), and only while the *current* date is outside the self-service cutoff (`selfServiceCutoffDays`, 3 in the demo). The move form shows the castle's busy windows per day; the server re-checks and the `reservations_no_overlap` constraint has the last word (23P01 → friendly "taken" message). An optimistic lock on `change_count` stops two tabs from both using the last free move.
 - **Manage page** `/reservering/<reference>?token=…`: token compared by hash with `timingSafeEqual`; any mismatch shows one generic "not found". Page is `noindex` and `Referrer-Policy: no-referrer` (the URL carries the token). Every Server Action re-verifies the token. After a change the action redirects to `…&done=moved|cancelled` to show the success notice.
 - **`.ics`:** hand-written RFC 5545 with a `VTIMEZONE` for Europe/Amsterdam; UID = reservation id, `SEQUENCE` = `change_count`, so the file from the "moved" email replaces the earlier calendar entry. Cancel emails carry no `.ics`.
 - **Contact details:** emails and the manage page link to sbgverhuur.nl instead of listing a phone number or address we have not verified.
