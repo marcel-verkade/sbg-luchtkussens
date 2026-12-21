@@ -15,6 +15,7 @@ export const nl = {
   },
 
   brand: {
+    markLabel: "Logo: schild met een springkasteel",
     name: "Luchtkussen reserveren",
     by: "voor SBG Verhuur",
     demo: "Demo",
