@@ -57,6 +57,11 @@ export function priceSummary(castle: CastlePrices, input: PriceInput): PriceSumm
   return { lines, subtotalCents, vatCents, totalCents: subtotalCents + vatCents };
 }
 
+/** Amount incl. VAT, rounded the same way as `priceSummary`. */
+export function withVatCents(cents: number): number {
+  return cents + Math.round(cents * businessRules.vatRate);
+}
+
 const euro = new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR" });
 
 /** 12350 → "€ 123,50" */
