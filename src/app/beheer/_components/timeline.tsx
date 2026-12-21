@@ -68,7 +68,7 @@ function Block({ r, date, href, selected, compact }: { r: AdminReservation; date
         style={{ left: `${seg.left}%`, width: `${seg.width}%` }}
       >
         {!compact && (
-          <span className="truncate text-xs leading-tight">
+          <span className="line-clamp-2 text-xs leading-tight break-words">
             <span className="font-semibold">{r.customerName}</span>{" "}
             <span className="tabular-nums opacity-80">
               {timeOf(r.startsAt)}–{timeOf(r.endsAt)}
@@ -142,7 +142,7 @@ export function DayTimeline({
             return (
               <li key={castle.id} className="group grid grid-cols-[13rem_1fr] border-b last:border-b-0">
                 <div className="sticky left-0 z-[2] flex items-center gap-2 border-r bg-card px-3 py-2 group-hover:bg-muted/40">
-                  <span className="truncate text-sm font-medium" title={castle.name}>
+                  <span className="text-sm leading-tight font-medium break-words">
                     {castle.name}
                   </span>
                   {items.length === 0 && <span className="ml-auto text-xs text-muted-foreground">{adminCopy.planning.free}</span>}
@@ -213,7 +213,7 @@ export function WeekTimeline({
             return (
               <li key={castle.id} className="group grid grid-cols-[13rem_repeat(7,1fr)] border-b last:border-b-0">
                 <div className="sticky left-0 z-[2] flex items-center border-r bg-card px-3 py-2 group-hover:bg-muted/40">
-                  <span className="truncate text-sm font-medium" title={castle.name}>
+                  <span className="text-sm leading-tight font-medium break-words">
                     {castle.name}
                   </span>
                 </div>

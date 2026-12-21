@@ -152,12 +152,12 @@ async function Requests({ searchParams }: { searchParams: SearchParams }) {
                       {timeOf(r.startsAt)}–{timeOf(r.endsAt)}
                     </span>
                   </TableCell>
-                  <TableCell className="max-w-44 truncate" title={r.castleName}>
+                  <TableCell className="max-w-44 whitespace-normal break-words">
                     {r.castleName}
                   </TableCell>
                   <TableCell>
                     <span className="block font-medium">{r.customerName}</span>
-                    <span className="block max-w-56 truncate text-xs text-muted-foreground" title={r.email}>
+                    <span className="block max-w-56 text-xs whitespace-normal break-all text-muted-foreground">
                       {r.email}
                     </span>
                     <span className="block text-xs text-muted-foreground">{r.city}</span>
