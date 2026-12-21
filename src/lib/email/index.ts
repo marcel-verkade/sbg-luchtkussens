@@ -139,7 +139,24 @@ function resend(): Resend | null {
   return client;
 }
 
+/**
+ * Reserved test domains (RFC 2606/6761) can never receive mail. Sending to them only bounces,
+ * which hurts the sending domain's reputation, so seed/test addresses are skipped.
+ */
+function isUndeliverableTestAddress(address: string): boolean {
+  const domain = address.split("@").pop()?.toLowerCase() ?? "";
+  return (
+    ["example.com", "example.net", "example.org"].includes(domain) ||
+    /(^|\.)(example|test|invalid|localhost)$/.test(domain)
+  );
+}
+
 async function deliver(mail: Delivery): Promise<boolean> {
+  if (isUndeliverableTestAddress(mail.to)) {
+    console.info(`[email] ${mail.kind} → ${mail.to} skipped (reserved test domain)`);
+    return true;
+  }
+
   const [html, text] = await Promise.all([render(mail.element), render(mail.element, { plainText: true })]);
   const api = resend();
 
