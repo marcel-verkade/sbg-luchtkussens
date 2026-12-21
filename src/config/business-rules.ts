@@ -21,7 +21,8 @@ export const businessRules = {
   /** How often a customer may move a reservation themselves. */
   maxSelfServiceMoves: 1,
   /** Open (requested/confirmed, future) reservations allowed per email address. */
-  maxOpenReservationsPerEmail: 3,
+  // Demo value: 5 so a reviewer can book, move and cancel with one address. Adjustable per policy.
+  maxOpenReservationsPerEmail: 5,
 
   /** Delivery radius from SBG's depot, in km (straight line as an approximation). Coordinates approximate. */
   deliveryRadiusKm: 40,

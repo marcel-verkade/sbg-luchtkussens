@@ -70,7 +70,7 @@ SBG confirms requests (minimal admin action or seeded/automatic for the demo —
 - Buffer between bookings: per castle (`buffer_minutes`).
 - Self-service **cancel**: free until 3 days before the event (demo value, so testers can try it on the coming Saturday; 7 is more realistic); later → "request cancellation" (handled by a person).
 - Self-service **move**: max 1×, only to an available slot, same 3-day cutoff.
-- Abuse limits: rate limit on the reservation endpoint; max open requests per email address.
+- Abuse limits: max open (requested/confirmed, future) reservations per email address — 5 in the demo (`maxOpenReservationsPerEmail`). A rate limit per IP on the reservation endpoint is **not built yet** (future work).
 - Refunds: manual for now (no payment in demo).
 
 ## Manage link

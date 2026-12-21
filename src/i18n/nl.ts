@@ -187,7 +187,7 @@ export const nl = {
       takenAlternatives: "Deze alternatieven zijn nog wel vrij:",
       sameCastleOtherTime: (start: string, end: string) => `Hetzelfde luchtkussen van ${start} tot ${end}`,
       limit: (max: number) =>
-        `Er staan al ${max} openstaande aanvragen op dit e-mailadres. Neem contact op met SBG of wacht tot een aanvraag is afgerond.`,
+        `Er staan al ${max} openstaande reserveringen op dit e-mailadres (aangevraagd of bevestigd). Annuleer er een via de link in je bevestigingsmail, of neem contact op met SBG.`,
       castleUnknown: "Dit luchtkussen bestaat niet (meer).",
       generic: "Er ging iets mis bij het opslaan. Probeer het opnieuw.",
     },
