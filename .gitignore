@@ -48,3 +48,9 @@ SBG-Praktijkopdracht.pdf
 
 .vercel
 .env*
+
+# allow the template
+!.env.example
+
+# submission PDF (contains the demo password)
+/submission/
