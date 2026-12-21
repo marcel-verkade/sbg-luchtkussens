@@ -109,7 +109,7 @@ export function DetailsTable({ view }: { view: ReservationView }) {
 const priceCell: CSSProperties = { padding: "4px 0", fontSize: 14, lineHeight: "20px", color: colors.text };
 const amountCell: CSSProperties = { ...priceCell, textAlign: "right", whiteSpace: "nowrap" };
 
-export function PriceTable({ view }: { view: ReservationView }) {
+export function PriceTable({ view, paymentNote = emailNl.price.paymentNote }: { view: ReservationView; paymentNote?: string }) {
   return (
     <Section style={{ backgroundColor: colors.page, borderRadius: 10, padding: "16px 20px", margin: "0 0 24px" }}>
       <Text style={{ margin: "0 0 8px", fontSize: 15, fontWeight: 700, color: colors.text }}>{emailNl.price.heading}</Text>
@@ -131,7 +131,7 @@ export function PriceTable({ view }: { view: ReservationView }) {
         <Column style={{ ...priceCell, fontWeight: 700, fontSize: 16 }}>{emailNl.price.total}</Column>
         <Column style={{ ...amountCell, fontWeight: 700, fontSize: 16 }}>{view.total}</Column>
       </Row>
-      <Text style={{ margin: "8px 0 0", fontSize: 13, lineHeight: "18px", color: colors.muted }}>{emailNl.price.paymentNote}</Text>
+      <Text style={{ margin: "8px 0 0", fontSize: 13, lineHeight: "18px", color: colors.muted }}>{paymentNote}</Text>
     </Section>
   );
 }
