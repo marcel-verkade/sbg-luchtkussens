@@ -71,22 +71,42 @@ export function DeploymentMap({
     // Leaflet touches `window`, so it is loaded in the browser only.
     import("leaflet").then((L) => {
       if (cancelled || !container.current) return;
-      map = L.map(container.current, { scrollWheelZoom: false });
+      map = L.map(container.current, {
+        // Wheel, two-finger scroll and touchpad pinch (a wheel event with ctrlKey) zoom the map.
+        // Leaflet calls preventDefault on them, so a pinch no longer zooms the whole page.
+        scrollWheelZoom: true,
+        // Touchpads send many small wheel deltas: fractional zoom steps keep pinching smooth.
+        zoomSnap: 0.25,
+        zoomDelta: 0.5,
+        wheelPxPerZoomLevel: 60,
+        wheelDebounceTime: 20,
+      });
       L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 19,
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-bijdragers',
       }).addTo(map);
 
       const depotPos: LatLngTuple = [depot.lat, depot.lng];
-      const radius = L.circle(depotPos, {
+      L.circle(depotPos, {
         radius: radiusKm * 1000,
         color: "#14284b",
         weight: 1.5,
         dashArray: "6 6",
         fillColor: "#14284b",
         fillOpacity: 0.04,
+        interactive: false,
       }).addTo(map);
-      radius.bindTooltip(adminCopy.map.radius(radiusKm), { sticky: true });
+      // Fixed label on the circle's northern edge (a hover tooltip followed the pointer everywhere inside it).
+      const edge: LatLngTuple = [depot.lat + radiusKm / 111.32, depot.lng];
+      L.marker(edge, {
+        interactive: false,
+        keyboard: false,
+        icon: L.divIcon({
+          className: "",
+          html: `<span style="display:inline-block;transform:translate(-50%,-50%);white-space:nowrap;padding:2px 8px;border-radius:9999px;background:#14284b;color:#fff;font:500 12px/1.4 sans-serif;box-shadow:0 1px 3px rgb(0 0 0 / .3)">${adminCopy.map.radius(radiusKm)}</span>`,
+          iconSize: [0, 0],
+        }),
+      }).addTo(map);
 
       L.marker(depotPos, {
         title: depot.label,
