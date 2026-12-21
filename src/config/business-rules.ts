@@ -16,7 +16,8 @@ export const businessRules = {
   minDaysAhead: 1,
 
   /** Self-service cancel/move allowed until this many days before the event. */
-  selfServiceCutoffDays: 7,
+  // Demo value: 3 so testers can try cancel/move on the coming Saturday. A real policy would likely be 7.
+  selfServiceCutoffDays: 3,
   /** How often a customer may move a reservation themselves. */
   maxSelfServiceMoves: 1,
   /** Open (requested/confirmed, future) reservations allowed per email address. */
