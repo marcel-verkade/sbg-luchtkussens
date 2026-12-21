@@ -92,8 +92,16 @@ export function CastleCard({
           </div>
         )}
 
-        <div className="mt-auto flex items-end justify-between gap-3 border-t pt-4">
-          <div>
+        {/* Free cards: price and button share a row (wrapping if the card is very narrow).
+            Taken cards: the alternative-slot button carries a time range, so it goes full width
+            under the price instead of competing with it for space. */}
+        <div
+          className={cn(
+            "mt-auto flex gap-3 border-t pt-4",
+            free ? "flex-wrap items-end justify-between" : "flex-col",
+          )}
+        >
+          <div className="min-w-0">
             <p className={cn("text-xl font-semibold tabular-nums", !free && "text-muted-foreground")}>
               {formatEuro(castle.pricePerDayCents)}
             </p>
@@ -107,9 +115,12 @@ export function CastleCard({
               </Link>
             </Button>
           ) : availability.suggestion ? (
-            <Button asChild variant="outline" size="lg" className="h-10 px-3">
+            <Button asChild variant="outline" size="lg" className="h-10 w-full px-3">
               <Link href={reserveHref(castle.slug, availability.suggestion)}>
-                {nl.castle.reserveSuggestion(availability.suggestion.start, availability.suggestion.end)}
+                <CalendarClock data-icon="inline-start" aria-hidden="true" />
+                <span className="tabular-nums">
+                  {nl.castle.reserveSuggestion(availability.suggestion.start, availability.suggestion.end)}
+                </span>
               </Link>
             </Button>
           ) : null}
