@@ -13,7 +13,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <h1 className="text-sm font-semibold tracking-wide text-muted-foreground uppercase">{adminCopy.nav.title}</h1>
           <AdminNav />
         </div>

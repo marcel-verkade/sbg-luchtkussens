@@ -16,7 +16,7 @@ function Kpi({ icon: Icon, label, value, hint, accent }: { icon: typeof Clock; l
       <div className="min-w-0">
         <p className="text-xs text-muted-foreground">{label}</p>
         <p className="text-2xl font-semibold tabular-nums leading-tight">{value}</p>
-        <p className="truncate text-xs text-muted-foreground">{hint}</p>
+        <p className="text-xs text-muted-foreground">{hint}</p>
       </div>
     </div>
   );

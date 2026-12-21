@@ -108,7 +108,7 @@ async function MapSection({ searchParams }: { searchParams: SearchParams }) {
                         style={{ backgroundColor: statusStyles[r.status].marker }}
                       />
                       <span className="min-w-0 text-sm">
-                        <span className="block truncate font-medium">{r.castleName}</span>
+                        <span className="block font-medium break-words">{r.castleName}</span>
                         <span className="block text-xs text-muted-foreground tabular-nums">
                           {timeOf(r.startsAt)}–{timeOf(r.endsAt)} · {r.customerName}
                         </span>
