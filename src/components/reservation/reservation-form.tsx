@@ -12,7 +12,7 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { CastlePhoto } from "@/components/castle/castle-photo";
 import { CastleSpecs } from "@/components/castle/castle-specs";
-import { reserveHref } from "@/components/castle/castle-card";
+import { reserveHref } from "@/components/castle/castle-availability";
 import { Confirmation } from "@/components/reservation/confirmation";
 import { DRAFT_KEY, INITIAL_VALUES, useStoredDraft, type Values } from "@/components/reservation/draft";
 import { PriceSummaryTable } from "@/components/reservation/price-summary";

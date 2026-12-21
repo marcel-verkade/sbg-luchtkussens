@@ -106,6 +106,7 @@ export const nl = {
     height: "Hoogte",
     power: "Stroom",
     blower: "Blower",
+    passage: "Minimale doorgang",
     reserve: "Reserveren",
     moreInfo: "Meer info op sbgverhuur.nl",
     busy: (ranges: string) => `Gereserveerd ${ranges}`,
@@ -113,6 +114,20 @@ export const nl = {
     reserveSuggestion: (start: string, end: string) => `Reserveer ${start}–${end}`,
     dayFull: "Deze dag is dit luchtkussen volgeboekt. Kies een andere datum.",
     photoAlt: (name: string) => `Foto van ${name}`,
+    openDetail: "Meer info",
+    openDetailFor: (name: string) => `over ${name}`,
+  },
+
+  detail: {
+    close: "Sluiten",
+    availability: "Beschikbaarheid",
+    specs: "Specificaties",
+    prices: "Prijzen",
+    perDayExcl: "Huur per dag excl. btw",
+    perDayIncl: "Huur per dag incl. btw",
+    setupOptions: "Op- en afbouw (excl. btw)",
+    deliveryNote: "Haal je het luchtkussen zelf op in Rijswijk? Dan bouw je zelf op.",
+    productPage: "Bekijk dit luchtkussen op sbgverhuur.nl",
   },
 
   form: {

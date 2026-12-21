@@ -8,6 +8,8 @@ import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Switch } from "@/components/ui/switch";
 import { CastleCard } from "@/components/castle/castle-card";
+import { CastleDetail } from "@/components/castle/castle-detail";
+import { useCastleDetail } from "@/components/castle/use-castle-detail";
 import { useSlotNavigation } from "@/components/booking/slot-navigation";
 import {
   activeFilterCount,
@@ -135,6 +137,16 @@ export function CastleBrowser({ items, slot }: { items: CastleWithAvailability[]
   const { pending } = useSlotNavigation();
   const [filters, setFilters] = useState<CastleFilters>(EMPTY_FILTERS);
   const [showFilters, setShowFilters] = useState(false);
+  const detail = useCastleDetail();
+  // Looked up in all items, not only the filtered ones, so a shared link always opens.
+  const detailItem = detail.slug ? items.find((i) => i.castle.slug === detail.slug) : undefined;
+  const cardProps = (i: CastleWithAvailability) => ({
+    castle: i.castle,
+    availability: i.availability,
+    slot,
+    detailHref: detail.linkFor(i.castle.slug),
+    onOpenDetail: detail.open,
+  });
 
   const { free, taken } = useMemo(() => {
     const visible = items.filter((i) => matchesFilters(i.castle, filters));
@@ -197,7 +209,7 @@ export function CastleBrowser({ items, slot }: { items: CastleWithAvailability[]
           <>
             <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
               {free.map((i, idx) => (
-                <CastleCard key={i.castle.id} castle={i.castle} availability={i.availability} slot={slot} priority={idx < 3} />
+                <CastleCard key={i.castle.id} {...cardProps(i)} priority={idx < 3} />
               ))}
             </div>
             {taken.length > 0 && (
@@ -207,7 +219,7 @@ export function CastleBrowser({ items, slot }: { items: CastleWithAvailability[]
                 </h3>
                 <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
                   {taken.map((i) => (
-                    <CastleCard key={i.castle.id} castle={i.castle} availability={i.availability} slot={slot} />
+                    <CastleCard key={i.castle.id} {...cardProps(i)} />
                   ))}
                 </div>
               </section>
@@ -215,6 +227,8 @@ export function CastleBrowser({ items, slot }: { items: CastleWithAvailability[]
           </>
         )}
       </div>
+
+      <CastleDetail item={detailItem} slot={slot} onClose={detail.close} />
     </div>
   );
 }

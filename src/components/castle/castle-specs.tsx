@@ -20,6 +20,7 @@ export function CastleSpecs({ castle, detailed = false, className }: { castle: C
   ];
   if (detailed) {
     if (castle.heightM) rows.push({ label: nl.castle.height, value: `${m(castle.heightM)} m` });
+    rows.push({ label: nl.castle.passage, value: `${m(castle.minPassageM)} m` });
     rows.push({ label: nl.castle.blower, value: castle.blower }, { label: nl.castle.power, value: castle.powerRequirement });
   }
 
@@ -31,7 +32,7 @@ export function CastleSpecs({ castle, detailed = false, className }: { castle: C
             {Icon && <Icon className="size-3.5" aria-hidden="true" />}
             {label}
           </dt>
-          <dd className="truncate font-medium">{value}</dd>
+          <dd className="font-medium break-words">{value}</dd>
         </div>
       ))}
     </dl>
